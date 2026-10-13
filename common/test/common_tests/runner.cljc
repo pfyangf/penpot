@@ -40,6 +40,7 @@
    [common-tests.files.changes-builder-test]
    [common-tests.files.comp-processors-test]
    [common-tests.files.convert-swap-slots-test]
+   [common-tests.files.convert-text-overrides-test]
    [common-tests.files.helpers-test]
    [common-tests.files.indices-test]
    [common-tests.files.page-diff-test]
@@ -198,6 +199,7 @@
    'common-tests.files.changes-builder-test
    'common-tests.files.comp-processors-test
    'common-tests.files.convert-swap-slots-test
+   'common-tests.files.convert-text-overrides-test
    'common-tests.files.helpers-test
    'common-tests.files.indices-test
    'common-tests.files.page-diff-test
