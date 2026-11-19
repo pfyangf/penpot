@@ -240,6 +240,7 @@
    [frontend-tests.ui.context-menu-submenu-test]
    [frontend-tests.ui.copy-button-test]
    [frontend-tests.ui.dashboard-fonts-test]
+   [frontend-tests.ui.dashboard-import-errors-test]
    [frontend-tests.ui.dashboard-import-linking-test]
    [frontend-tests.ui.drawarea-test]
    [frontend-tests.ui.ds-combobox-disabled-reason-test]
@@ -574,6 +575,7 @@
    'frontend-tests.ui.context-menu-submenu-test
    'frontend-tests.ui.copy-button-test
    'frontend-tests.ui.dashboard-fonts-test
+   'frontend-tests.ui.dashboard-import-errors-test
    'frontend-tests.ui.dashboard-import-linking-test
    'frontend-tests.ui.drawarea-test
    'frontend-tests.ui.ds-combobox-disabled-reason-test
