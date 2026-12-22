@@ -1,0 +1,7 @@
+{
+  "name": "Iconfont 图标库",
+  "code": "/plugins/iconfont/plugin.js",
+  "icon": "/plugins/iconfont/icon.png",
+  "description": "内置常用线性图标，支持导入阿里 Iconfont 项目的 symbol.js 图标库，可搜索、设置尺寸和颜色后插入画布",
+  "permissions": ["content:read", "content:write"]
+}

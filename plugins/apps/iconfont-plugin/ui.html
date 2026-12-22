@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iconfont 图标库</title>
+  <link rel="stylesheet" href="ui.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div>
+        <h1>Iconfont 图标库</h1>
+        <p id="sourceLabel">内置常用图标</p>
+      </div>
+      <span class="count" id="count">0</span>
+    </header>
+
+    <section class="toolbar">
+      <div class="search-row">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search" type="search" placeholder="搜索图标名称..." autocomplete="off" />
+      </div>
+      <div class="options-row">
+        <div class="sizes" id="sizes" role="group" aria-label="图标尺寸">
+          <button type="button" data-size="16">16</button>
+          <button type="button" data-size="24" class="active">24</button>
+          <button type="button" data-size="32">32</button>
+          <button type="button" data-size="48">48</button>
+        </div>
+        <label class="color-picker" title="图标颜色">
+          <input id="color" type="color" value="#0F172A" />
+          <span id="colorHex">#0F172A</span>
+        </label>
+      </div>
+    </section>
+
+    <section class="import-box">
+      <button type="button" class="import-toggle" id="importToggle" aria-expanded="false">
+        <span>导入阿里 Iconfont 项目图标</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="import-panel" id="importPanel" hidden>
+        <p class="hint">在 iconfont.cn 项目中复制 Symbol 类型的链接（形如 <code>//at.alicdn.com/t/c/font_xxx.js</code>），或直接粘贴 iconfont.js 内容。</p>
+        <div class="url-row">
+          <input id="symbolUrl" type="url" placeholder="https://at.alicdn.com/t/c/font_xxx.js" />
+          <button type="button" id="loadUrl">加载</button>
+        </div>
+        <textarea id="symbolText" rows="3" placeholder="或者粘贴 window._iconfont_svg_string_xxx = '<svg>...</svg>' 内容"></textarea>
+        <div class="import-actions">
+          <button type="button" id="parseText" class="primary">解析粘贴内容</button>
+          <button type="button" id="resetDemo">恢复内置图标</button>
+        </div>
+      </div>
+    </section>
+
+    <main class="grid" id="grid" aria-live="polite"></main>
+    <div class="empty" id="empty" hidden>没有找到匹配的图标</div>
+
+    <footer class="footer">
+      <span id="status">点击图标即可插入到画布中心</span>
+    </footer>
+  </div>
+  <script src="demo-icons.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>

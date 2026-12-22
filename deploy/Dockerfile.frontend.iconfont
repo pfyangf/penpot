@@ -1,0 +1,15 @@
+# Custom Penpot frontend image with the Iconfont plugin bundled as static assets.
+# Reuses the official frontend image of the same Penpot version as the base,
+# so backend / database / API stay fully compatible.
+FROM penpotapp/frontend:2.18
+
+LABEL maintainer="pfyangf/penpot" \
+      org.opencontainers.image.title="Penpot Frontend + Iconfont Plugin" \
+      org.opencontainers.image.description="Penpot 2.18 frontend with bundled Iconfont icon plugin served at /plugins/iconfont/"
+
+# nginx serves /var/www/app under /, and /plugins -> /var/www/app/plugins.
+COPY plugins/apps/iconfont-plugin/ /var/www/app/plugins/iconfont/
+
+USER root
+RUN chmod -R a+rX /var/www/app/plugins/iconfont
+USER penpot:penpot
