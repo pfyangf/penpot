@@ -13,10 +13,19 @@ function safeName(name) {
     .replace(/^-|-$/g, '') || 'penpot-export';
 }
 
+function getPageShapes() {
+  var root = penpot.root;
+  var all = root && root.children ? root.children.slice() : [];
+  var visible = all.filter(function (s) { return s && s.visible !== false; });
+  var frames = visible.filter(function (s) { return s.type === 'board'; });
+  // Prefer top-level boards so loose shapes / pasted plugin assets outside boards
+  // don't get exported on top of the page. Fall back to all top-level shapes.
+  return frames.length ? frames : visible;
+}
+
 function getContext() {
   var page = penpot.currentPage;
-  var root = penpot.root;
-  var topLevel = root && root.children ? root.children.filter(function (s) { return s.visible !== false; }) : [];
+  var topLevel = getPageShapes();
   return {
     fileName: penpot.currentFile && penpot.currentFile.name ? penpot.currentFile.name : 'penpot-file',
     pageName: page && page.name ? page.name : 'Page',
@@ -27,6 +36,56 @@ function getContext() {
 
 function sendError(message) {
   penpot.ui.sendMessage({ type: 'export-error', message: message });
+}
+
+// Penpot 2.20's generateMarkup resolves all descendants and emits them both
+// nested and again as flat top-level blocks. Generate one shape at a time and
+// keep only the first complete top-level block (the shape with its children).
+function extractFirstBlock(markup) {
+  var text = String(markup || '');
+  var startMatch = /<div\b[^>]*>/i.exec(text);
+  if (!startMatch) return text.trim();
+  var start = startMatch.index;
+  var tagRe = /<(\/?)div\b[^>]*>/gi;
+  tagRe.lastIndex = start;
+  var depth = 0;
+  var match;
+  while ((match = tagRe.exec(text))) {
+    if (match[1] === '/') depth -= 1;
+    else depth += 1;
+    if (depth === 0) return text.slice(start, tagRe.lastIndex);
+  }
+  return text.slice(start);
+}
+
+// Penpot generates class names from shape names + id suffix. Shapes with
+// non-ASCII-only names (Chinese) end up with selectors starting with a digit
+// (e.g. ".22690c9b2aaf"), which browsers ignore as invalid CSS. Prefix those
+// class names consistently in both CSS and HTML.
+function fixCssSelectors(css) {
+  var lines = String(css || '').split('\n');
+  var depth = 0;
+  var out = [];
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i];
+    if (depth === 0) {
+      line = line.replace(/\.(\d[A-Za-z0-9_-]*)/g, '.s-$1');
+    }
+    out.push(line);
+    var stripped = line.replace(/"(?:\\.|[^"])*"|'(?:\\.|[^'])*'/g, '');
+    depth += (stripped.match(/\{/g) || []).length - (stripped.match(/\}/g) || []).length;
+    if (depth < 0) depth = 0;
+  }
+  return out.join('\n');
+}
+
+function fixMarkupClasses(markup) {
+  return String(markup || '').replace(/class="([^"]*)"/g, function (_, value) {
+    var tokens = value.split(/\s+/).map(function (token) {
+      return token && /^\d/.test(token) ? 's-' + token : token;
+    });
+    return 'class="' + tokens.join(' ') + '"';
+  });
 }
 
 penpot.ui.onMessage(async function (message) {
@@ -51,20 +110,26 @@ penpot.ui.onMessage(async function (message) {
         return;
       }
     } else {
-      var root = penpot.root;
-      shapes = root && root.children && root.children.length ? root.children.slice() : [root];
+      shapes = getPageShapes();
       if (!shapes.length) {
         sendError('当前页面没有可导出的内容');
         return;
       }
     }
 
-    var markup = penpot.generateMarkup(shapes, { type: 'html' });
+    var markupParts = [];
+    for (var i = 0; i < shapes.length; i++) {
+      var rawMarkup = penpot.generateMarkup([shapes[i]], { type: 'html' });
+      markupParts.push(fixMarkupClasses(extractFirstBlock(rawMarkup)));
+    }
+    var markup = markupParts.join('\n');
+
     var css = penpot.generateStyle(shapes, {
       type: 'css',
       withPrelude: true,
       includeChildren: true
     });
+    css = fixCssSelectors(css);
 
     var fontFaces = '';
     try {
