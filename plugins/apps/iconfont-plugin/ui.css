@@ -54,6 +54,28 @@ button { border: 0; background: none; cursor: pointer; padding: 0; }
   border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-size: 11px; font-weight: 700; flex: 0 0 auto;
 }
 
+.project-bar {
+  display: flex; align-items: center; gap: 6px; padding: 0 16px 10px;
+}
+.project-bar select {
+  flex: 1; min-width: 0; height: 34px; border: 1px solid var(--border); border-radius: 9px;
+  background: var(--panel); color: var(--text); padding: 0 9px; font-size: 12px; font-weight: 600; outline: none;
+}
+.project-bar select:focus { border-color: var(--primary); }
+.project-bar button, .rename-row button {
+  height: 34px; padding: 0 9px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--panel); color: var(--text-2); font-size: 11px; font-weight: 600; white-space: nowrap;
+}
+.project-bar button:hover, .rename-row button:hover { background: var(--border-soft); }
+.project-bar button:disabled { opacity: 0.45; cursor: not-allowed; }
+.rename-row { display: flex; gap: 6px; padding: 0 16px 10px; }
+.rename-row[hidden] { display: none; }
+.rename-row input {
+  flex: 1; min-width: 0; height: 32px; border: 1px solid var(--primary); border-radius: 8px;
+  background: var(--bg); color: var(--text); padding: 0 9px; font-size: 12px; outline: none;
+}
+.rename-row button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+
 .toolbar { padding: 0 16px 10px; display: flex; flex-direction: column; gap: 10px; }
 .search-row {
   display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 11px;

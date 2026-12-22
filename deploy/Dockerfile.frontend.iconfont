@@ -10,7 +10,8 @@ LABEL maintainer="pfyangf/penpot" \
 # nginx serves /var/www/app under /, and /plugins -> /var/www/app/plugins.
 COPY plugins/apps/iconfont-plugin/ /var/www/app/plugins/iconfont/
 COPY plugins/apps/export-html-plugin/ /var/www/app/plugins/export-html/
+COPY plugins/apps/widgets-plugin/ /var/www/app/plugins/widgets/
 
 USER root
-RUN chmod -R a+rX /var/www/app/plugins/iconfont /var/www/app/plugins/export-html
+RUN chmod -R a+rX /var/www/app/plugins/iconfont /var/www/app/plugins/export-html /var/www/app/plugins/widgets
 USER penpot:penpot

@@ -8,6 +8,7 @@
 - 支持导入 Iconfont 项目的 Symbol JS（`//at.alicdn.com/t/c/font_xxx.js`）
 - 支持直接粘贴 `iconfont.js` / `window._iconfont_svg_string_xxx = '<svg>...</svg>'` 内容解析
 - 搜索过滤、尺寸选择（16 / 24 / 32 / 48）、颜色选择
+- 支持把导入的图标库保存为项目组（浏览器 localStorage 持久化），下次打开插件自动恢复上次项目，顶部下拉框随时切换、重命名、删除不同项目
 - 点击图标插入到 Penpot 当前画布中心，生成可编辑矢量图形
 
 ## 安装地址

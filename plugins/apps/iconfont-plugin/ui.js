@@ -24,6 +24,146 @@
   var importPanel = document.getElementById('importPanel');
   var symbolUrl = document.getElementById('symbolUrl');
   var symbolText = document.getElementById('symbolText');
+  var projectSelect = document.getElementById('projectSelect');
+  var renameProjectBtn = document.getElementById('renameProject');
+  var deleteProjectBtn = document.getElementById('deleteProject');
+  var renameRow = document.getElementById('renameRow');
+  var renameInput = document.getElementById('renameInput');
+  var STORAGE_KEY = 'penpot.iconfont.projects.v1';
+  var DEMO_ID = '__demo__';
+  var projectStore = loadProjectStore();
+
+  function loadProjectStore() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      var parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && Array.isArray(parsed.projects)) {
+        return { activeId: parsed.activeId || DEMO_ID, projects: parsed.projects };
+      }
+    } catch (err) {
+      console.warn('load iconfont projects failed', err);
+    }
+    return { activeId: DEMO_ID, projects: [] };
+  }
+
+  function saveProjectStore() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(projectStore));
+      return true;
+    } catch (err) {
+      setStatus('项目保存失败：浏览器本地存储不可用或空间不足', 'error');
+      return false;
+    }
+  }
+
+  function newProjectId() {
+    return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  function findProject(id) {
+    for (var i = 0; i < projectStore.projects.length; i++) {
+      if (projectStore.projects[i].id === id) return projectStore.projects[i];
+    }
+    return null;
+  }
+
+  function defaultProjectName(prefix) {
+    var base = prefix || '图标项目';
+    var name = base;
+    var n = 2;
+    var labels = projectStore.projects.map(function (p) { return p.name; });
+    while (labels.indexOf(name) !== -1) {
+      name = base + ' ' + n;
+      n++;
+    }
+    return name;
+  }
+
+  function renderProjectSelect() {
+    projectSelect.innerHTML = '';
+    var demoOpt = document.createElement('option');
+    demoOpt.value = DEMO_ID;
+    demoOpt.textContent = '内置常用图标（' + normalizeDemo(window.ICONFONT_DEMO_ICONS || []).length + '）';
+    projectSelect.appendChild(demoOpt);
+    projectStore.projects.forEach(function (project) {
+      var opt = document.createElement('option');
+      opt.value = project.id;
+      opt.textContent = project.name + '（' + (project.icons ? project.icons.length : 0) + '）';
+      projectSelect.appendChild(opt);
+    });
+    projectSelect.value = projectStore.activeId;
+    var isDemo = projectStore.activeId === DEMO_ID;
+    renameProjectBtn.disabled = isDemo;
+    deleteProjectBtn.disabled = isDemo;
+  }
+
+  function applyProject(project) {
+    state.source = project.type || 'iconfont';
+    state.sourceLabel = project.name;
+    state.icons = project.icons || [];
+    state.query = '';
+    search.value = '';
+    render();
+  }
+
+  function activateProject(id, persist) {
+    projectStore.activeId = id;
+    if (persist !== false) saveProjectStore();
+    renderProjectSelect();
+    if (id === DEMO_ID || !findProject(id)) {
+      state.source = 'demo';
+      state.sourceLabel = '内置常用图标';
+      state.icons = normalizeDemo(window.ICONFONT_DEMO_ICONS || []);
+      state.query = '';
+      search.value = '';
+      render();
+      return;
+    }
+    applyProject(findProject(id));
+  }
+
+  function upsertProject(options) {
+    var existing = null;
+    if (options.url) {
+      existing = projectStore.projects.find(function (p) { return p.url === options.url; });
+    }
+    var now = Date.now();
+    if (existing) {
+      existing.icons = options.icons;
+      existing.type = options.type;
+      existing.updatedAt = now;
+      if (options.url) existing.url = options.url;
+      projectStore.activeId = existing.id;
+      saveProjectStore();
+      renderProjectSelect();
+      state.sourceLabel = existing.name;
+      return existing;
+    }
+    var project = {
+      id: newProjectId(),
+      name: defaultProjectName(options.name),
+      url: options.url || '',
+      type: options.type || 'iconfont',
+      icons: options.icons,
+      createdAt: now,
+      updatedAt: now
+    };
+    projectStore.projects.unshift(project);
+    projectStore.activeId = project.id;
+    saveProjectStore();
+    renderProjectSelect();
+    state.sourceLabel = project.name;
+    return project;
+  }
+
+  function projectNameFromUrl(url) {
+    try {
+      var file = String(url || '').split('/').pop().split('?')[0].replace(/\.js$/i, '');
+      return file ? 'Iconfont · ' + file : 'Iconfont 项目';
+    } catch (err) {
+      return 'Iconfont 项目';
+    }
+  }
 
   function normalizeDemo(list) {
     return list.map(function (item) {
@@ -106,22 +246,29 @@
     return symbols;
   }
 
-  function loadSymbols(raw, label) {
+  function loadSymbols(raw, label, meta) {
     var symbols = parseSymbols(raw);
     if (!symbols.length) {
       setStatus('没有解析到图标，请确认是 Iconfont Symbol 文件', 'error');
       return;
     }
-    state.source = 'iconfont';
-    state.sourceLabel = label || 'Iconfont 项目图标';
+    meta = meta || {};
+    var project = upsertProject({
+      name: meta.name || label || 'Iconfont 项目',
+      url: meta.url || '',
+      type: meta.type || 'iconfont',
+      icons: symbols
+    });
+    state.source = project.type;
+    state.sourceLabel = project.name;
     state.icons = symbols;
     state.query = '';
     search.value = '';
     render();
     if (symbols.length <= 12) {
-      setStatus('已加载 ' + symbols.length + ' 个图标。如项目里还有更多图标，请在 iconfont.cn 点击「更新代码」后重新复制 Symbol 链接再加载（旧链接内容不会更新）。', 'success');
+      setStatus('已加载 ' + symbols.length + ' 个图标，已保存到项目「' + project.name + '」。如项目里还有更多图标，请在 iconfont.cn 点击「更新代码」后重新复制 Symbol 链接再加载。', 'success');
     } else {
-      setStatus('已加载 ' + symbols.length + ' 个图标', 'success');
+      setStatus('已加载 ' + symbols.length + ' 个图标，已保存到项目「' + project.name + '」', 'success');
     }
   }
 
@@ -141,7 +288,8 @@
         return response.text();
       })
       .then(function (text) {
-        loadSymbols(text, 'Iconfont 项目图标（' + target.split('/').pop().split('?')[0] + '）');
+        var pname = projectNameFromUrl(target);
+        loadSymbols(text, pname, { url: target, name: pname, type: 'iconfont' });
       })
       .catch(function (err) {
         setStatus('加载失败（可能是跨域限制），请打开链接复制内容后粘贴到下方解析', 'error');
@@ -176,13 +324,9 @@
         setStatus('没有解析到有效的 SVG 图标', 'error');
         return;
       }
-      state.source = 'local';
-      state.sourceLabel = '本地 SVG 图标';
-      state.icons = icons;
-      state.query = '';
-      search.value = '';
-      render();
-      setStatus('已加载 ' + icons.length + ' 个本地 SVG 图标', 'success');
+      var project = upsertProject({ name: '本地 SVG 图标', type: 'local', icons: icons });
+      applyProject(project);
+      setStatus('已加载 ' + icons.length + ' 个本地 SVG 图标，已保存到项目「' + project.name + '」', 'success');
     });
   }
 
@@ -221,17 +365,68 @@
   document.getElementById('parseText').addEventListener('click', function () {
     var raw = symbolText.value;
     if (!raw.trim()) return setStatus('请先粘贴 iconfont.js 内容', 'error');
-    loadSymbols(raw, 'Iconfont 粘贴导入');
+    loadSymbols(raw, 'Iconfont 粘贴导入', { name: 'Iconfont 粘贴导入', type: 'iconfont' });
   });
 
   document.getElementById('resetDemo').addEventListener('click', function () {
-    state.source = 'demo';
-    state.sourceLabel = '内置常用图标';
-    state.icons = normalizeDemo(window.ICONFONT_DEMO_ICONS || []);
-    state.query = '';
-    search.value = '';
-    render();
-    setStatus('已恢复内置图标');
+    renameRow.hidden = true;
+    activateProject(DEMO_ID);
+    setStatus('已切换到内置图标');
+  });
+
+  projectSelect.addEventListener('change', function () {
+    renameRow.hidden = true;
+    activateProject(projectSelect.value);
+    var current = projectStore.activeId === DEMO_ID ? null : findProject(projectStore.activeId);
+    setStatus(current ? '已切换到项目「' + current.name + '」' : '已切换到内置图标');
+  });
+
+  renameProjectBtn.addEventListener('click', function () {
+    if (projectStore.activeId === DEMO_ID) return;
+    var current = findProject(projectStore.activeId);
+    if (!current) return;
+    renameInput.value = current.name;
+    renameRow.hidden = false;
+    renameInput.focus();
+    renameInput.select();
+  });
+
+  document.getElementById('renameCancel').addEventListener('click', function () {
+    renameRow.hidden = true;
+  });
+
+  document.getElementById('renameSave').addEventListener('click', function () {
+    var current = findProject(projectStore.activeId);
+    if (!current) return;
+    var next = renameInput.value.trim();
+    if (!next) {
+      setStatus('项目名称不能为空', 'error');
+      return;
+    }
+    current.name = next;
+    current.updatedAt = Date.now();
+    saveProjectStore();
+    renameRow.hidden = true;
+    state.sourceLabel = next;
+    renderProjectSelect();
+    sourceLabel.textContent = next;
+    setStatus('项目已重命名为「' + next + '」', 'success');
+  });
+
+  renameInput.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') document.getElementById('renameSave').click();
+    if (event.key === 'Escape') renameRow.hidden = true;
+  });
+
+  deleteProjectBtn.addEventListener('click', function () {
+    if (projectStore.activeId === DEMO_ID) return;
+    var current = findProject(projectStore.activeId);
+    if (!current) return;
+    projectStore.projects = projectStore.projects.filter(function (p) { return p.id !== current.id; });
+    saveProjectStore();
+    renameRow.hidden = true;
+    activateProject(DEMO_ID);
+    setStatus('已删除项目「' + current.name + '」');
   });
 
   document.getElementById('svgFiles').addEventListener('change', function (event) {
@@ -257,5 +452,9 @@
   var theme = params.get('theme') || 'light';
   document.documentElement.setAttribute('data-theme', theme);
 
-  render();
+  // Restore saved projects; fall back to demo if active project no longer exists.
+  if (projectStore.activeId !== DEMO_ID && !findProject(projectStore.activeId)) {
+    projectStore.activeId = DEMO_ID;
+  }
+  activateProject(projectStore.activeId, false);
 })();

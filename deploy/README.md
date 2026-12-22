@@ -17,11 +17,13 @@
   - 支持直接粘贴 `window._iconfont_svg_string_xxx = '<svg>...</svg>'` 内容解析
   - 搜索、16/24/32/48 尺寸、颜色选择，点击插入到画布中心
 - 新增插件：`plugins/apps/export-html-plugin/`（导出当前页面/选中元素为独立 HTML + CSS 文件）
+- 新增插件：`plugins/apps/widgets-plugin/`（内置组件库：50 个后台常用组件）
 - 自定义前端镜像 Dockerfile：`deploy/Dockerfile.frontend.iconfont`
-  - 基于官方 `penpotapp/frontend:2.20`，把插件静态文件打进镜像 `/var/www/app/plugins/iconfont/` 与 `/var/www/app/plugins/export-html/`
+  - 基于官方 `penpotapp/frontend:2.20`，把插件静态文件打进镜像 `/var/www/app/plugins/iconfont/`、`/var/www/app/plugins/export-html/` 与 `/var/www/app/plugins/widgets/`
   - 通过 nginx 的 `/plugins` 路径对外提供，manifest 地址：
     - `http://192.168.0.156:9011/plugins/iconfont/manifest.json`
     - `http://192.168.0.156:9011/plugins/export-html/manifest.json`
+    - `http://192.168.0.156:9011/plugins/widgets/manifest.json`
 - 其他组件（backend / exporter / mcp / admin-console / postgres / valkey / mailpit）继续使用官方同版本镜像，避免数据库/API 版本不一致。
 
 ## 在 156 上构建与部署
@@ -80,6 +82,14 @@ docker compose up -d
 ### 5. 导出 HTML 插件
 
 在 Plugins 面板添加上面的 `export-html` manifest URL，打开「导出 HTML」插件，即可把当前页面的所有画板或选中元素导出为独立的 HTML + CSS 文件（使用 Penpot 的 `generateMarkup` / `generateStyle` 能力）。
+
+### 6. 内置组件库插件
+
+在 Plugins 面板添加 `http://192.168.0.156:9011/plugins/widgets/manifest.json`，打开后可看到基础、表单、导航、数据展示、反馈、图表等分类组件，点击插入画布中心。
+
+### 7. Iconfont 项目组
+
+Iconfont 插件导入图标库后会自动保存为项目组到浏览器 localStorage，下次打开自动恢复上次项目，顶部下拉框可以切换、重命名、删除不同项目。
 
 ## 同步主仓库变更
 

@@ -1,0 +1,7 @@
+{
+  "name": "内置组件库",
+  "code": "/plugins/widgets/plugin.js",
+  "icon": "/plugins/widgets/icon.png",
+  "description": "丰富的后台常用组件库：基础图形、按钮、表单控件、导航、数据展示、反馈提示、图表占位等，点击插入可编辑组件",
+  "permissions": ["content:read", "content:write"]
+}
