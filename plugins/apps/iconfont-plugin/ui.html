@@ -51,6 +51,14 @@
           <button type="button" id="parseText" class="primary">解析粘贴内容</button>
           <button type="button" id="resetDemo">恢复内置图标</button>
         </div>
+        <div class="local-svg-row">
+          <label class="svg-upload-btn">
+            导入本地 SVG 文件
+            <input id="svgFiles" type="file" accept=".svg,image/svg+xml" multiple hidden />
+          </label>
+          <span class="hint">可一次选择多个 SVG 图标，命名取自文件名</span>
+        </div>
+        <p class="hint" id="importHint">提示：如果加载数量少于 iconfont 项目中的图标数，请回到 iconfont.cn 项目页点击「更新代码」后重新复制 Symbol 链接（旧链接内容不会自动更新）。</p>
       </div>
     </section>
 

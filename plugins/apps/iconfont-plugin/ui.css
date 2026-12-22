@@ -107,6 +107,14 @@ button { border: 0; background: none; cursor: pointer; padding: 0; }
 .import-actions button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
 .import-actions button.primary:hover { opacity: 0.9; }
 #symbolText { resize: vertical; min-height: 58px; font-family: "SFMono-Regular", Consolas, monospace; font-size: 10px; }
+.local-svg-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.svg-upload-btn {
+  display: inline-flex; align-items: center; height: 30px; padding: 0 11px; border-radius: 8px;
+  border: 1px dashed var(--primary); color: var(--primary); background: var(--primary-soft);
+  font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.svg-upload-btn:hover { opacity: 0.85; }
+.local-svg-row .hint { flex: 1; min-width: 120px; }
 
 .grid {
   flex: 1; min-height: 0; overflow-y: auto;

@@ -1,0 +1,7 @@
+{
+  "name": "导出 HTML",
+  "code": "/plugins/export-html/plugin.js",
+  "icon": "/plugins/export-html/icon.png",
+  "description": "将当前页面的所有画板或选中元素导出为独立的 HTML + CSS 文件",
+  "permissions": ["content:read", "allow:downloads"]
+}

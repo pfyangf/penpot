@@ -16,10 +16,12 @@
   - 支持导入阿里 Iconfont 项目的 Symbol JS（`//at.alicdn.com/t/c/font_xxx.js`）
   - 支持直接粘贴 `window._iconfont_svg_string_xxx = '<svg>...</svg>'` 内容解析
   - 搜索、16/24/32/48 尺寸、颜色选择，点击插入到画布中心
+- 新增插件：`plugins/apps/export-html-plugin/`（导出当前页面/选中元素为独立 HTML + CSS 文件）
 - 自定义前端镜像 Dockerfile：`deploy/Dockerfile.frontend.iconfont`
-  - 基于官方 `penpotapp/frontend:2.20`，把插件静态文件打进镜像 `/var/www/app/plugins/iconfont/`
+  - 基于官方 `penpotapp/frontend:2.20`，把插件静态文件打进镜像 `/var/www/app/plugins/iconfont/` 与 `/var/www/app/plugins/export-html/`
   - 通过 nginx 的 `/plugins` 路径对外提供，manifest 地址：
-    `http://192.168.0.156:9011/plugins/iconfont/manifest.json`
+    - `http://192.168.0.156:9011/plugins/iconfont/manifest.json`
+    - `http://192.168.0.156:9011/plugins/export-html/manifest.json`
 - 其他组件（backend / exporter / mcp / admin-console / postgres / valkey / mailpit）继续使用官方同版本镜像，避免数据库/API 版本不一致。
 
 ## 在 156 上构建与部署
@@ -72,8 +74,12 @@ docker compose up -d
    ```
    http://192.168.0.156:9011/plugins/iconfont/manifest.json
    ```
-4. 打开插件即可搜索、设置尺寸/颜色并插入图标
+4. 打开插件即可搜索、设置尺寸/颜色并插入图标（支持导入本地 SVG 文件；导出的 Iconfont 图标较多时请在 iconfont.cn 点击「更新代码」后复制新的 Symbol 链接）
 5. 如需加载阿里 Iconfont 项目图标：在 iconfont.cn 复制 Symbol 类型链接（如 `//at.alicdn.com/t/c/font_xxx.js`）粘贴到插件“导入”区域；如果遇到跨域限制，直接打开该链接复制 JS 内容粘贴解析
+
+### 5. 导出 HTML 插件
+
+在 Plugins 面板添加上面的 `export-html` manifest URL，打开「导出 HTML」插件，即可把当前页面的所有画板或选中元素导出为独立的 HTML + CSS 文件（使用 Penpot 的 `generateMarkup` / `generateStyle` 能力）。
 
 ## 同步主仓库变更
 

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>导出 HTML</title>
+  <link rel="stylesheet" href="ui.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1>导出 HTML</h1>
+      <p>把当前 Penpot 页面导出为独立的 HTML + CSS 文件</p>
+    </header>
+
+    <section class="info-card">
+      <div class="info-row"><span>文件</span><strong id="fileName">-</strong></div>
+      <div class="info-row"><span>页面</span><strong id="pageName">-</strong></div>
+      <div class="info-row"><span>画板 / 顶层元素</span><strong id="topCount">-</strong></div>
+      <div class="info-row"><span>当前选中</span><strong id="selCount">-</strong></div>
+    </section>
+
+    <section class="actions">
+      <button type="button" class="btn primary" id="exportPage">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        导出当前页面
+      </button>
+      <button type="button" class="btn" id="exportSelection">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8h8v8H8z"/></svg>
+        导出选中元素
+      </button>
+    </section>
+
+    <section class="tips">
+      <p>说明：</p>
+      <ul>
+        <li>导出内容使用 Penpot 的 HTML / CSS 代码生成能力，适合把设计稿交给前端继续开发。</li>
+        <li>导出的是静态 HTML/CSS；下拉选择、输入表单等交互需要前端在代码中实现。</li>
+        <li>如果只想导出某个画板，请先在画布中选中它，再点击「导出选中元素」。</li>
+      </ul>
+    </section>
+
+    <footer class="status" id="status">准备就绪</footer>
+  </div>
+  <script src="ui.js"></script>
+</body>
+</html>

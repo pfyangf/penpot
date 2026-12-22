@@ -118,7 +118,11 @@
     state.query = '';
     search.value = '';
     render();
-    setStatus('已加载 ' + symbols.length + ' 个图标', 'success');
+    if (symbols.length <= 12) {
+      setStatus('已加载 ' + symbols.length + ' 个图标。如项目里还有更多图标，请在 iconfont.cn 点击「更新代码」后重新复制 Symbol 链接再加载（旧链接内容不会更新）。', 'success');
+    } else {
+      setStatus('已加载 ' + symbols.length + ' 个图标', 'success');
+    }
   }
 
   function fetchSymbolFile(url) {
@@ -128,8 +132,10 @@
       return;
     }
     if (target.indexOf('//') === 0) target = 'https:' + target;
+    // Add cache-busting query so an updated iconfont link is not served from stale browser cache.
+    var requestUrl = target + (target.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now();
     setStatus('正在加载图标库...');
-    fetch(target, { mode: 'cors' })
+    fetch(requestUrl, { mode: 'cors', cache: 'no-store' })
       .then(function (response) {
         if (!response.ok) throw new Error('HTTP ' + response.status);
         return response.text();
@@ -141,6 +147,43 @@
         setStatus('加载失败（可能是跨域限制），请打开链接复制内容后粘贴到下方解析', 'error');
         console.error(err);
       });
+  }
+
+  function parseSingleSvg(text, name) {
+    var svgMatch = /<svg\b([^>]*)>([\s\S]*?)<\/svg>/i.exec(text || '');
+    if (!svgMatch) return null;
+    var attrs = svgMatch[1] || '';
+    var body = (svgMatch[2] || '').replace(/<title[\s\S]*?<\/title>/gi, '').trim();
+    if (!body) return null;
+    var vb = /viewBox\s*=\s*["']([^"']+)["']/i.exec(attrs);
+    return {
+      name: name.replace(/\.svg$/i, '').replace(/^icon[-_]?/i, '') || name,
+      viewBox: vb ? vb[1] : '0 0 24 24',
+      body: body,
+      stroke: /stroke\s*=\s*["']currentColor["']/i.test(body) && /fill\s*=\s*["']none["']/i.test(body)
+    };
+  }
+
+  function loadLocalSvgFiles(files) {
+    var list = Array.prototype.slice.call(files || []);
+    if (!list.length) return;
+    setStatus('正在读取 SVG 文件...');
+    Promise.all(list.map(function (file) {
+      return file.text().then(function (text) { return parseSingleSvg(text, file.name); }).catch(function () { return null; });
+    })).then(function (icons) {
+      icons = icons.filter(Boolean);
+      if (!icons.length) {
+        setStatus('没有解析到有效的 SVG 图标', 'error');
+        return;
+      }
+      state.source = 'local';
+      state.sourceLabel = '本地 SVG 图标';
+      state.icons = icons;
+      state.query = '';
+      search.value = '';
+      render();
+      setStatus('已加载 ' + icons.length + ' 个本地 SVG 图标', 'success');
+    });
   }
 
   // Toolbar events
@@ -189,6 +232,11 @@
     search.value = '';
     render();
     setStatus('已恢复内置图标');
+  });
+
+  document.getElementById('svgFiles').addEventListener('change', function (event) {
+    loadLocalSvgFiles(event.target.files);
+    event.target.value = '';
   });
 
   // Theme sync from Penpot plugin host
