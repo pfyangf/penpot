@@ -159,7 +159,10 @@ penpot.ui.onMessage(async function (message) {
     // file is opened locally on a screen narrower than the artboard.
     css += '\n/* export-html plugin layout fixes */\n' +
       'body { width: 100% !important; min-width: 100% !important; align-items: center; }\n' +
-      '@supports (align-items: safe center) { body { align-items: safe center !important; } }\n';
+      '@supports (align-items: safe center) { body { align-items: safe center !important; } }\n' +
+      '/* Penpot 2.20 code-mode text CSS omits the box height, so vertical-align:center/bottom is lost. */\n' +
+      '.shape.text > .text-node-html { width: 100%; height: 100%; }\n' +
+      '.shape.text > .text-node-html > .root { width: 100%; height: 100%; }\n';
 
     var fontFaces = '';
     try {
