@@ -78,8 +78,8 @@
    :width                   :geometry-group
    :height                  :geometry-group
    :rotation                :geometry-group
-   :flip-x                  :geometry-group
-   :flip-y                  :geometry-group
+   :flip-x                  :flip-group
+   :flip-y                  :flip-group
    :transform               :geometry-group
    :transform-inverse       :geometry-group
    :opacity                 :layer-effects-group
