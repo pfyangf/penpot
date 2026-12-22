@@ -88,6 +88,30 @@ function fixMarkupClasses(markup) {
   });
 }
 
+// Penpot 2.20's CSS codegen computes border-radius for circle/ellipse shapes but
+// does not include it in shape-css-properties, so exported circles render as
+// squares. Add border-radius: 50% to every rule whose element has class "circle".
+function fixCircleRadii(css, markup) {
+  var classes = {};
+  var circleRe = /class="([^"]*\bcircle\b[^"]*)"/g;
+  var match;
+  while ((match = circleRe.exec(markup || ''))) {
+    match[1].split(/\s+/).forEach(function (token) {
+      if (token && token !== 'shape' && token !== 'circle') classes[token] = true;
+    });
+  }
+  var result = String(css || '');
+  Object.keys(classes).forEach(function (cls) {
+    var escaped = cls.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    var ruleRe = new RegExp('\\.' + escaped + '\\s*\\{([^}]*)\\}', 'g');
+    result = result.replace(ruleRe, function (rule, body) {
+      if (/border-radius\s*:/.test(body)) return rule;
+      return rule.replace('{', '{\n  border-radius: 50%;');
+    });
+  });
+  return result;
+}
+
 penpot.ui.onMessage(async function (message) {
   if (!message) return;
 
@@ -130,6 +154,12 @@ penpot.ui.onMessage(async function (message) {
       includeChildren: true
     });
     css = fixCssSelectors(css);
+    css = fixCircleRadii(css, markup);
+    // Avoid the 100vw + vertical scrollbar horizontal offset/clipping when the
+    // file is opened locally on a screen narrower than the artboard.
+    css += '\n/* export-html plugin layout fixes */\n' +
+      'body { width: 100% !important; min-width: 100% !important; align-items: center; }\n' +
+      '@supports (align-items: safe center) { body { align-items: safe center !important; } }\n';
 
     var fontFaces = '';
     try {
