@@ -35,5 +35,5 @@ http://192.168.0.156:9011/plugins/iconfont/manifest.json
 构建自定义前端镜像时会将该目录复制到镜像内 `/var/www/app/plugins/iconfont/`：
 
 ```bash
-docker build -f deploy/Dockerfile.frontend.iconfont -t penpotapp/frontend:2.18-iconfont .
+docker build -f deploy/Dockerfile.frontend.iconfont -t penpotapp/frontend:2.20-iconfont .
 ```

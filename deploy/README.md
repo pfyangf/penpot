@@ -1,6 +1,6 @@
 # 云枢 Penpot 二开部署说明
 
-本目录用于维护 `pfyangf/penpot` fork 的自定义部署：在官方 Penpot 2.18 基础上增加 **Iconfont 图标插件**，在 156 上部署自定义前端镜像，同时保留原有数据。
+本目录用于维护 `pfyangf/penpot` fork 的自定义部署：在官方 Penpot 2.20 基础上增加 **Iconfont 图标插件**，在 156 上部署自定义前端镜像，同时保留原有数据。
 
 ## 仓库关系
 
@@ -17,7 +17,7 @@
   - 支持直接粘贴 `window._iconfont_svg_string_xxx = '<svg>...</svg>'` 内容解析
   - 搜索、16/24/32/48 尺寸、颜色选择，点击插入到画布中心
 - 自定义前端镜像 Dockerfile：`deploy/Dockerfile.frontend.iconfont`
-  - 基于官方 `penpotapp/frontend:2.18`，把插件静态文件打进镜像 `/var/www/app/plugins/iconfont/`
+  - 基于官方 `penpotapp/frontend:2.20`，把插件静态文件打进镜像 `/var/www/app/plugins/iconfont/`
   - 通过 nginx 的 `/plugins` 路径对外提供，manifest 地址：
     `http://192.168.0.156:9011/plugins/iconfont/manifest.json`
 - 其他组件（backend / exporter / mcp / admin-console / postgres / valkey / mailpit）继续使用官方同版本镜像，避免数据库/API 版本不一致。
@@ -31,7 +31,7 @@
 ```bash
 # 假设仓库已同步到 156 的 /home/workspace/app/penpot-fork
 cd /home/workspace/app/penpot-fork
-docker build -f deploy/Dockerfile.frontend.iconfont -t penpotapp/frontend:2.18-iconfont .
+docker build -f deploy/Dockerfile.frontend.iconfont -t penpotapp/frontend:2.20-iconfont .
 ```
 
 ### 2. 部署前备份现有数据
@@ -55,7 +55,7 @@ image: "penpotapp/frontend:${PENPOT_VERSION:-2.18}"
 改为：
 
 ```yaml
-image: "penpotapp/frontend:2.18-iconfont"
+image: "penpotapp/frontend:2.20-iconfont"
 ```
 
 其他配置（端口 `9011`、`PENPOT_SECRET_KEY`、`data/postgres` 和 `data/assets` 的 bind mount）保持不变，然后：
