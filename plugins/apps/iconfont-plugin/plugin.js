@@ -2,7 +2,7 @@
 penpot.ui.open(
   'Iconfont 图标库',
   '/plugins/iconfont/ui.html?theme=' + encodeURIComponent(penpot.theme || 'light'),
-  { width: 380, height: 620 }
+  { width: 400, height: 640 }
 );
 
 penpot.ui.onMessage(function (message) {

@@ -68,6 +68,15 @@ button { border: 0; background: none; cursor: pointer; padding: 0; }
 }
 .project-bar button:hover, .rename-row button:hover { background: var(--border-soft); }
 .project-bar button:disabled { opacity: 0.45; cursor: not-allowed; }
+.project-bar button { padding: 0 7px; font-size: 10.5px; }
+.color-options { display: flex; align-items: center; gap: 6px; }
+.original-toggle {
+  display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 7px;
+  border: 1px solid var(--border); border-radius: 9px; background: var(--panel);
+  font-size: 11px; color: var(--text-2); cursor: pointer; white-space: nowrap;
+}
+.original-toggle input { width: 13px; height: 13px; accent-color: var(--primary); margin: 0; }
+.color-picker input[type="color"]:disabled { opacity: 0.4; cursor: not-allowed; }
 .rename-row { display: flex; gap: 6px; padding: 0 16px 10px; }
 .rename-row[hidden] { display: none; }
 .rename-row input {
@@ -139,24 +148,25 @@ button { border: 0; background: none; cursor: pointer; padding: 0; }
 .local-svg-row .hint { flex: 1; min-width: 120px; }
 
 .grid {
-  flex: 1; min-height: 0; overflow-y: auto;
-  padding: 2px 16px 16px;
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; align-content: start;
+  flex: 1; min-height: 160px; overflow-y: auto;
+  padding: 4px 16px 16px;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-content: start;
 }
 .grid::-webkit-scrollbar { width: 6px; }
 .grid::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 
 .icon-card {
-  aspect-ratio: 1 / 1; border-radius: 9px; background: var(--panel); border: 1px solid transparent;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
-  padding: 6px 3px; color: var(--text); transition: background 0.12s, border-color 0.12s, transform 0.12s;
+  min-height: 82px; border-radius: 10px; background: var(--panel); border: 1px solid transparent;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 4px 6px; color: var(--text); transition: background 0.12s, border-color 0.12s, transform 0.12s;
 }
 .icon-card:hover { background: var(--primary-soft); border-color: var(--primary); transform: translateY(-1px); }
 .icon-card:active { transform: translateY(0); }
-.icon-card svg { width: 22px; height: 22px; display: block; }
+.icon-card svg { width: 24px; height: 24px; display: block; flex: 0 0 24px; }
 .icon-card span {
-  width: 100%; font-size: 9px; color: var(--text-2); text-align: center;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2;
+  width: 100%; font-size: 10px; color: var(--text-2); text-align: center;
+  white-space: normal; overflow: hidden; text-overflow: ellipsis; line-height: 1.25;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-all;
 }
 
 .empty { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 12px; padding: 24px; }

@@ -8,7 +8,8 @@
     icons: normalizeDemo(window.ICONFONT_DEMO_ICONS || []),
     query: '',
     size: 24,
-    color: '#0F172A'
+    color: '#0F172A',
+    keepOriginal: false
   };
 
   var grid = document.getElementById('grid');
@@ -19,6 +20,8 @@
   var search = document.getElementById('search');
   var colorInput = document.getElementById('color');
   var colorHex = document.getElementById('colorHex');
+  var keepOriginalInput = document.getElementById('keepOriginal');
+  var refreshProjectBtn = document.getElementById('refreshProject');
   var sizes = document.getElementById('sizes');
   var importToggle = document.getElementById('importToggle');
   var importPanel = document.getElementById('importPanel');
@@ -93,8 +96,10 @@
     });
     projectSelect.value = projectStore.activeId;
     var isDemo = projectStore.activeId === DEMO_ID;
+    var active = isDemo ? null : findProject(projectStore.activeId);
     renameProjectBtn.disabled = isDemo;
     deleteProjectBtn.disabled = isDemo;
+    refreshProjectBtn.disabled = !active || !active.url;
   }
 
   function applyProject(project) {
@@ -103,6 +108,7 @@
     state.icons = project.icons || [];
     state.query = '';
     search.value = '';
+    collapseImport();
     render();
   }
 
@@ -178,10 +184,31 @@
     if (kind) footer.classList.add(kind);
   }
 
+  function recolorBody(body, color) {
+    return String(body || '')
+      .replace(/fill\s*=\s*"([^"]*)"/gi, function (m, v) {
+        return /^(none|transparent)$/i.test(v.trim()) ? m : 'fill="' + color + '"';
+      })
+      .replace(/fill\s*=\s*'([^']*)'/gi, function (m, v) {
+        return /^(none|transparent)$/i.test(v.trim()) ? m : "fill='" + color + "'";
+      })
+      .replace(/stroke\s*=\s*"([^"]*)"/gi, function (m, v) {
+        return /^(none|transparent)$/i.test(v.trim()) ? m : 'stroke="' + color + '"';
+      })
+      .replace(/stroke\s*=\s*'([^']*)'/gi, function (m, v) {
+        return /^(none|transparent)$/i.test(v.trim()) ? m : "stroke='" + color + "'";
+      })
+      .replace(/fill\s*:\s*(?!none\b)[^;"']+/gi, 'fill:' + color)
+      .replace(/stroke\s*:\s*(?!none\b)[^;"']+/gi, 'stroke:' + color)
+      .replace(/currentColor/g, color);
+  }
+
   function makeSvgMarkup(icon, size, color) {
     var viewBox = icon.viewBox || '0 0 1024 1024';
-    var body = icon.body.replace(/currentColor/g, color);
-    var rootAttrs = 'xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size + '" viewBox="' + viewBox + '" fill="' + color + '"';
+    var preserve = state.keepOriginal && !icon.stroke;
+    var body = preserve ? icon.body : recolorBody(icon.body, color);
+    var rootFill = icon.stroke ? 'none' : (preserve ? '#000000' : color);
+    var rootAttrs = 'xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size + '" viewBox="' + viewBox + '" fill="' + rootFill + '"';
     if (icon.stroke) {
       rootAttrs += ' stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
     }
@@ -206,7 +233,7 @@
       card.className = 'icon-card';
       card.title = icon.name + '（点击插入）';
       card.setAttribute('aria-label', '插入 ' + icon.name);
-      card.innerHTML = makeSvgMarkup(icon, 22, state.color);
+      card.innerHTML = makeSvgMarkup(icon, 24, state.color);
       var label = document.createElement('span');
       label.textContent = icon.name;
       card.appendChild(label);
@@ -246,10 +273,17 @@
     return symbols;
   }
 
+  function collapseImport() {
+    importToggle.setAttribute('aria-expanded', 'false');
+    importPanel.hidden = true;
+  }
+
   function loadSymbols(raw, label, meta) {
     var symbols = parseSymbols(raw);
     if (!symbols.length) {
-      setStatus('没有解析到图标，请确认是 Iconfont Symbol 文件', 'error');
+      if (!(meta && meta.silent)) {
+        setStatus('没有解析到图标，请确认是 Iconfont Symbol 文件', 'error');
+      }
       return;
     }
     meta = meta || {};
@@ -265,34 +299,40 @@
     state.query = '';
     search.value = '';
     render();
+    if (meta.silent) return;
+    collapseImport();
     if (symbols.length <= 12) {
-      setStatus('已加载 ' + symbols.length + ' 个图标，已保存到项目「' + project.name + '」。如项目里还有更多图标，请在 iconfont.cn 点击「更新代码」后重新复制 Symbol 链接再加载。', 'success');
+      setStatus('已加载 ' + symbols.length + ' 个图标，已保存到项目「' + project.name + '」。如项目里还有更多图标，请在 iconfont.cn 点击「更新代码」后复制新的 Symbol 链接再加载。', 'success');
     } else {
       setStatus('已加载 ' + symbols.length + ' 个图标，已保存到项目「' + project.name + '」', 'success');
     }
   }
 
-  function fetchSymbolFile(url) {
-    var target = url.trim();
+  function fetchSymbolFile(url, options) {
+    options = options || {};
+    var silent = !!options.silent;
+    var target = String(url || '').trim();
     if (!target) {
-      setStatus('请输入 iconfont Symbol 链接', 'error');
+      if (!silent) setStatus('请输入 iconfont Symbol 链接', 'error');
       return;
     }
     if (target.indexOf('//') === 0) target = 'https:' + target;
     // Add cache-busting query so an updated iconfont link is not served from stale browser cache.
     var requestUrl = target + (target.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now();
-    setStatus('正在加载图标库...');
-    fetch(requestUrl, { mode: 'cors', cache: 'no-store' })
+    if (!silent) setStatus('正在加载图标库...');
+    return fetch(requestUrl, { mode: 'cors', cache: 'no-store' })
       .then(function (response) {
         if (!response.ok) throw new Error('HTTP ' + response.status);
         return response.text();
       })
       .then(function (text) {
         var pname = projectNameFromUrl(target);
-        loadSymbols(text, pname, { url: target, name: pname, type: 'iconfont' });
+        loadSymbols(text, pname, { url: target, name: pname, type: 'iconfont', silent: silent });
       })
       .catch(function (err) {
-        setStatus('加载失败（可能是跨域限制），请打开链接复制内容后粘贴到下方解析', 'error');
+        if (!silent) {
+          setStatus('加载失败（可能是跨域限制），请打开链接复制内容后粘贴到下方解析', 'error');
+        }
         console.error(err);
       });
   }
@@ -352,6 +392,13 @@
     render();
   });
 
+  keepOriginalInput.addEventListener('change', function () {
+    state.keepOriginal = !!keepOriginalInput.checked;
+    colorInput.disabled = state.keepOriginal;
+    render();
+    setStatus(state.keepOriginal ? '已开启保留原色：插入时保持 Iconfont 图标原始配色' : '已切换为统一颜色：使用当前颜色为图标着色');
+  });
+
   importToggle.addEventListener('click', function () {
     var open = importToggle.getAttribute('aria-expanded') === 'true';
     importToggle.setAttribute('aria-expanded', String(!open));
@@ -360,6 +407,17 @@
 
   document.getElementById('loadUrl').addEventListener('click', function () {
     fetchSymbolFile(symbolUrl.value);
+  });
+
+  refreshProjectBtn.addEventListener('click', function () {
+    if (projectStore.activeId === DEMO_ID) return;
+    var current = findProject(projectStore.activeId);
+    if (!current || !current.url) {
+      setStatus('当前项目没有保存链接（例如本地 SVG 或粘贴导入），请手动导入新图标', 'error');
+      return;
+    }
+    renameRow.hidden = true;
+    fetchSymbolFile(current.url);
   });
 
   document.getElementById('parseText').addEventListener('click', function () {
@@ -457,4 +515,11 @@
     projectStore.activeId = DEMO_ID;
   }
   activateProject(projectStore.activeId, false);
+
+  // Silently refresh the active iconfont project from its saved URL so updated
+  // icons are picked up automatically, while still showing cached icons if offline.
+  var startupProject = projectStore.activeId === DEMO_ID ? null : findProject(projectStore.activeId);
+  if (startupProject && startupProject.type === 'iconfont' && startupProject.url) {
+    fetchSymbolFile(startupProject.url, { silent: true });
+  }
 })();
